@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#0a0a0f;--surface:#13131a;--surface2:#1c1c28;--surface3:#252535;
+    --accent:#00d4ff;--accent2:#7c3aed;--accent3:#10b981;
+    --text:#f0f0ff;--muted:#8888aa;--border:#2a2a3d;
+  }
+  body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-height:100vh;overflow-x:hidden}
+  
+  /* Nav */
+  nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 2rem;border-bottom:1px solid var(--border);background:rgba(10,10,15,0.95);position:sticky;top:0;z-index:100;backdrop-filter:blur(12px)}
+  .logo{font-size:1.4rem;font-weight:800;letter-spacing:-0.5px}
+  .logo span{color:var(--accent)}
+  .logo em{color:var(--accent2);font-style:normal}
+  nav-links{display:flex;gap:2rem}
+  .nav-links{display:flex;gap:1.5rem;align-items:center}
+  .nav-links a{color:var(--muted);text-decoration:none;font-size:0.9rem;font-weight:600;transition:color 0.2s;cursor:pointer}
+  .nav-links a:hover{color:var(--text)}
+  .nav-btn{background:var(--accent);color:#000;padding:0.5rem 1.25rem;border-radius:6px;font-weight:700;font-size:0.85rem;cursor:pointer;border:none;font-family:inherit;transition:opacity 0.2s}
+  .nav-btn:hover{opacity:0.85}
+
+  /* Pages */
+  .page{display:none;animation:fadeIn 0.3s ease}
+  .page.active{display:block}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+  /* Hero */
+  .hero{padding:5rem 2rem 3rem;text-align:center;position:relative;overflow:hidden}
+  .hero::before{content:'';position:absolute;top:-100px;left:50%;transform:translateX(-50%);width:600px;height:400px;background:radial-gradient(ellipse,rgba(0,212,255,0.08) 0%,transparent 70%);pointer-events:none}
+  .hero h1{font-size:clamp(2.5rem,5vw,4rem);font-weight:800;line-height:1.1;margin-bottom:1rem}
+  .hero h1 span{color:var(--accent)}
+  .hero p{color:var(--muted);font-size:1.1rem;max-width:540px;margin:0 auto 2.5rem;line-height:1.7}
+  
+  /* AI Search Bar */
+  .search-wrap{max-width:700px;margin:0 auto;position:relative}
+  .search-bar{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1rem 1.25rem;font-size:1rem;color:var(--text);font-family:'Syne',sans-serif;outline:none;transition:border-color 0.2s}
+  .search-bar:focus{border-color:var(--accent)}
+  .search-bar::placeholder{color:var(--muted)}
+  .search-submit{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:var(--accent);color:#000;border:none;padding:0.6rem 1.25rem;border-radius:8px;font-weight:700;font-family:inherit;font-size:0.9rem;cursor:pointer;transition:opacity 0.2s}
+  .search-submit:hover{opacity:0.85}
+  .search-tags{display:flex;gap:0.6rem;justify-content:center;margin-top:1rem;flex-wrap:wrap}
+  .tag{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:0.35rem 0.9rem;font-size:0.8rem;color:var(--muted);cursor:pointer;transition:all 0.2s}
+  .tag:hover{border-color:var(--accent);color:var(--accent)}
+
+  /* AI Response */
+  .ai-response{max-width:700px;margin:1.5rem auto 0;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem;display:none;text-align:left}
+  .ai-response.show{display:block}
+  .ai-label{font-size:0.75rem;color:var(--accent);font-weight:700;letter-spacing:1px;margin-bottom:0.75rem;font-family:'Space Mono',monospace}
+  .ai-text{color:var(--text);font-size:0.95rem;line-height:1.7}
+  .ai-loading{color:var(--muted);font-size:0.9rem;display:flex;align-items:center;gap:0.5rem}
+  .dot-anim{display:inline-flex;gap:3px}
+  .dot-anim span{width:5px;height:5px;border-radius:50%;background:var(--accent);animation:dot 1.2s infinite}
+  .dot-anim span:nth-child(2){animation-delay:0.2s}
+  .dot-anim span:nth-child(3){animation-delay:0.4s}
+  @keyframes dot{0%,80%,100%{opacity:0.2}40%{opacity:1}}
+
+  /* Sections */
+  .section{padding:3rem 2rem}
+  .section-title{font-size:1.5rem;font-weight:800;margin-bottom:0.4rem}
+  .section-sub{color:var(--muted);font-size:0.9rem;margin-bottom:2rem}
+
+  /* Feature cards */
+  .features{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;max-width:900px;margin:2rem auto 0}
+  .feat{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem;cursor:pointer;transition:all 0.2s}
+  .feat:hover{border-color:var(--accent);transform:translateY(-2px)}
+  .feat-icon{font-size:1.8rem;margin-bottom:0.75rem}
+  .feat h3{font-size:1rem;font-weight:700;margin-bottom:0.35rem}
+  .feat p{color:var(--muted);font-size:0.85rem;line-height:1.5}
+
+  /* Products grid */
+  .products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1.25rem;max-width:1100px;margin:0 auto}
+  .product-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:all 0.2s;cursor:pointer}
+  .product-card:hover{border-color:var(--accent2);transform:translateY(-3px)}
+  .product-img{height:140px;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-size:3rem}
+  .product-info{padding:1rem}
+  .product-category{font-size:0.7rem;color:var(--accent);font-weight:700;letter-spacing:1px;margin-bottom:0.35rem;font-family:'Space Mono',monospace}
+  .product-name{font-size:0.95rem;font-weight:700;margin-bottom:0.35rem;line-height:1.3}
+  .product-spec{font-size:0.8rem;color:var(--muted);margin-bottom:0.75rem}
+  .product-price{font-size:1.2rem;font-weight:800;color:var(--accent)}
+  .product-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:0.75rem}
+  .add-btn{background:var(--accent2);color:#fff;border:none;padding:0.4rem 0.9rem;border-radius:6px;font-size:0.8rem;font-weight:700;cursor:pointer;font-family:inherit;transition:opacity 0.2s}
+  .add-btn:hover{opacity:0.85}
+  .badge{font-size:0.7rem;background:rgba(16,185,129,0.15);color:var(--accent3);border:1px solid rgba(16,185,129,0.3);border-radius:4px;padding:0.2rem 0.5rem;font-weight:700}
+
+  /* Category filter */
+  .cat-filter{display:flex;gap:0.6rem;flex-wrap:wrap;margin-bottom:1.5rem}
+  .cat-btn{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:0.4rem 1rem;font-size:0.85rem;color:var(--muted);cursor:pointer;font-family:inherit;transition:all 0.2s}
+  .cat-btn.active,.cat-btn:hover{background:var(--accent2);color:#fff;border-color:var(--accent2)}
+
+  /* AI Builder Page */
+  .builder-layout{display:grid;grid-template-columns:1fr 320px;gap:1.5rem;max-width:1100px;margin:0 auto;align-items:start}
+  .builder-chat{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+  .chat-header{padding:1rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:0.75rem}
+  .ai-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+  .chat-header span{font-weight:700;font-size:0.95rem}
+  .chat-messages{padding:1.25rem;min-height:300px;max-height:400px;overflow-y:auto;display:flex;flex-direction:column;gap:1rem}
+  .msg{max-width:85%;padding:0.75rem 1rem;border-radius:10px;font-size:0.9rem;line-height:1.6}
+  .msg.ai{background:var(--surface2);border:1px solid var(--border);align-self:flex-start;border-radius:4px 10px 10px 10px}
+  .msg.user{background:var(--accent2);color:#fff;align-self:flex-end;border-radius:10px 4px 10px 10px}
+  .chat-input-wrap{padding:1rem 1.25rem;border-top:1px solid var(--border);display:flex;gap:0.75rem}
+  .chat-input{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:0.65rem 1rem;font-size:0.9rem;color:var(--text);font-family:inherit;outline:none}
+  .chat-input:focus{border-color:var(--accent)}
+  .chat-send{background:var(--accent);color:#000;border:none;padding:0.65rem 1.25rem;border-radius:8px;font-weight:700;font-family:inherit;cursor:pointer;transition:opacity 0.2s}
+  .chat-send:hover{opacity:0.85}
+  
+  /* Build summary */
+  .build-summary{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;position:sticky;top:80px}
+  .build-header{padding:1rem 1.25rem;border-bottom:1px solid var(--border);font-weight:800;font-size:1rem;display:flex;justify-content:space-between;align-items:center}
+  .build-items{padding:1rem 1.25rem;min-height:200px}
+  .build-item{display:flex;justify-content:space-between;align-items:center;padding:0.6rem 0;border-bottom:1px solid var(--border);font-size:0.85rem}
+  .build-item:last-child{border:none}
+  .build-item-name{color:var(--muted)}
+  .build-item-val{font-weight:700;color:var(--text)}
+  .build-total{padding:1rem 1.25rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+  .build-total-label{font-size:0.85rem;color:var(--muted)}
+  .build-total-price{font-size:1.4rem;font-weight:800;color:var(--accent)}
+  .buy-build-btn{width:100%;margin:0 1.25rem 1.25rem;width:calc(100% - 2.5rem);background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;border:none;padding:0.85rem;border-radius:8px;font-weight:800;font-size:1rem;cursor:pointer;font-family:inherit;transition:opacity 0.2s}
+  .buy-build-btn:hover{opacity:0.9}
+  .empty-build{color:var(--muted);font-size:0.85rem;text-align:center;padding:2rem 0}
+
+  /* Cart */
+  .cart-icon{position:relative;cursor:pointer}
+  .cart-count{position:absolute;top:-6px;right:-8px;background:var(--accent);color:#000;border-radius:50%;width:18px;height:18px;font-size:0.65rem;font-weight:800;display:flex;align-items:center;justify-content:center}
+
+  /* Footer */
+  footer{border-top:1px solid var(--border);padding:2rem;text-align:center;color:var(--muted);font-size:0.85rem}
+  footer span{color:var(--accent);font-weight:700}
+
+  .container{max-width:1100px;margin:0 auto}
+  .prompt-examples{display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:1rem}
+  .prompt-ex{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:0.5rem 0.9rem;font-size:0.8rem;color:var(--muted);cursor:pointer;transition:all 0.2s}
+  .prompt-ex:hover{border-color:var(--accent2);color:var(--text)}
+
+  .toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--accent3);color:#fff;padding:0.75rem 1.25rem;border-radius:8px;font-weight:700;font-size:0.9rem;transform:translateY(100px);transition:transform 0.3s;z-index:999}
+  .toast.show{transform:translateY(0)}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Build<span>PC</span>.<em>AI</em></div>
+  <div class="nav-links">
+    <a onclick="showPage('home')">Home</a>
+    <a onclick="showPage('shop')">Shop Parts</a>
+    <a onclick="showPage('builder')">AI Builder</a>
+    <a onclick="showPage('prebuilts')">Prebuilts</a>
+    <div class="cart-icon" onclick="showPage('shop')">
+      🛒 <span class="cart-count" id="cartCount">0</span>
+    </div>
+  </div>
+  <button class="nav-btn" onclick="showPage('builder')">Build My PC ↗</button>
+</nav>
+
+<!-- HOME PAGE -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <h1>Build Your Dream PC<br>with <span>AI</span></h1>
+    <p>Describe what you want and our AI finds the perfect parts, checks compatibility, and builds it for you — instantly.</p>
+    <div class="search-wrap">
+      <input class="search-bar" id="heroSearch" placeholder="e.g. Gaming PC under $1000 for 4K gaming..." />
+      <button class="search-submit" onclick="doHeroSearch()">Search AI ✦</button>
+    </div>
+    <div class="search-tags">
+      <span class="tag" onclick="setSearch('Best GPU under $400')">Best GPU under $400</span>
+      <span class="tag" onclick="setSearch('Budget gaming PC $800')">Budget gaming PC $800</span>
+      <span class="tag" onclick="setSearch('Best laptop for college')">Best laptop for college</span>
+      <span class="tag" onclick="setSearch('Ryzen vs Intel 2025')">Ryzen vs Intel 2025</span>
+    </div>
+    <div class="ai-response" id="heroResponse">
+      <div class="ai-label">✦ BUILDPC.AI</div>
+      <div class="ai-text" id="heroResponseText"></div>
+    </div>
+  </div>
+
+  <div class="section" style="text-align:center">
+    <div class="section-title">Everything You Need to Build</div>
+    <div class="section-sub">Parts, prebuilts, laptops, tablets — powered by AI</div>
+    <div class="features">
+      <div class="feat" onclick="showPage('builder')">
+        <div class="feat-icon">🤖</div>
+        <h3>AI PC Builder</h3>
+        <p>Describe your needs and let AI pick compatible parts within your budget</p>
+      </div>
+      <div class="feat" onclick="showPage('shop')">
+        <div class="feat-icon">🔩</div>
+        <h3>Shop Parts</h3>
+        <p>Browse CPUs, GPUs, RAM, storage and more from top brands</p>
+      </div>
+      <div class="feat" onclick="showPage('prebuilts')">
+        <div class="feat-icon">🖥️</div>
+        <h3>Prebuilt PCs</h3>
+        <p>Ready to go gaming and workstation PCs shipped to your door</p>
+      </div>
+      <div class="feat" onclick="showPage('shop')">
+        <div class="feat-icon">💻</div>
+        <h3>Laptops & Tablets</h3>
+        <p>Gaming laptops, ultrabooks, and tablets for every use case</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" style="background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);text-align:center;padding:2.5rem">
+    <div class="section-title">🔥 Featured Deals</div>
+    <div class="section-sub">Limited time offers on top picks</div>
+    <div class="products-grid" style="margin-top:1.5rem">
+      <div class="product-card" onclick="addToCart('RTX 4070',599)">
+        <div class="product-img">🎮</div>
+        <div class="product-info">
+          <div class="product-category">GPU</div>
+          <div class="product-name">NVIDIA RTX 4070</div>
+          <div class="product-spec">12GB GDDR6X · 1080p/1440p King</div>
+          <div class="product-bottom">
+            <div class="product-price">$599</div>
+            <button class="add-btn">Add to Cart</button>
+          </div>
+        </div>
+      </div>
+      <div class="product-card" onclick="addToCart('Ryzen 7 7800X3D',379)">
+        <div class="product-img">⚡</div>
+        <div class="product-info">
+          <div class="product-category">CPU</div>
+          <div class="product-name">AMD Ryzen 7 7800X3D</div>
+          <div class="product-spec">8-core · Best gaming CPU 2025</div>
+          <div class="product-bottom">
+            <div class="product-price">$379</div>
+            <button class="add-btn">Add to Cart</button>
+          </div>
+        </div>
+      </div>
+      <div class="product-card" onclick="addToCart('Samsung 990 Pro 2TB',159)">
+        <div class="product-img">💾</div>
+        <div class="product-info">
+          <div class="product-category">STORAGE</div>
+          <div class="product-name">Samsung 990 Pro 2TB</div>
+          <div class="product-spec">NVMe M.2 · 7450 MB/s read</div>
+          <div class="product-bottom">
+            <div class="product-price">$159</div>
+            <button class="add-btn">Add to Cart</button>
+          </div>
+        </div>
+      </div>
+      <div class="product-card" onclick="addToCart('G.Skill 32GB DDR5',89)">
+        <div class="product-img">🧠</div>
+        <div class="product-info">
+          <div class="product-category">RAM</div>
+          <div class="product-name">G.Skill Trident Z5 32GB</div>
+          <div class="product-spec">DDR5-6000 · CL30 · Dual Channel</div>
+          <div class="product-bottom">
+            <div class="product-price">$89</div>
+            <span class="badge">HOT</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer>© 2025 <span>BuildPC.AI</span> · Built for teens who love tech 🚀</footer>
+</div>
+
+<!-- SHOP PAGE -->
+<div class="page" id="page-shop">
+  <div class="section">
+    <div class="container">
+      <div class="section-title">Shop All Parts</div>
+      <div class="section-sub">Find the perfect components for your build</div>
+      <div class="cat-filter" id="catFilter">
+        <button class="cat-btn active" onclick="filterCat(this,'all')">All</button>
+        <button class="cat-btn" onclick="filterCat(this,'cpu')">CPUs</button>
+        <button class="cat-btn" onclick="filterCat(this,'gpu')">GPUs</button>
+        <button class="cat-btn" onclick="filterCat(this,'ram')">RAM</button>
+        <button class="cat-btn" onclick="filterCat(this,'storage')">Storage</button>
+        <button class="cat-btn" onclick="filterCat(this,'mobo')">Motherboards</button>
+        <button class="cat-btn" onclick="filterCat(this,'psu')">PSU</button>
+        <button class="cat-btn" onclick="filterCat(this,'laptop')">Laptops</button>
+        <button class="cat-btn" onclick="filterCat(this,'tablet')">Tablets</button>
+      </div>
+      <div class="products-grid" id="shopGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- AI BUILDER PAGE -->
+<div class="page" id="page-builder">
+  <div class="section">
+    <div class="container">
+      <div class="section-title">🤖 AI PC Builder</div>
+      <div class="section-sub">Tell the AI what you need — it'll build your perfect PC</div>
+      <div class="prompt-examples">
+        <span class="prompt-ex" onclick="setBuilderPrompt('Build me a gaming PC for $1000 that can run games at 1440p')">Gaming PC $1000 · 1440p</span>
+        <span class="prompt-ex" onclick="setBuilderPrompt('Budget PC under $600 for streaming and everyday use')">Budget PC under $600</span>
+        <span class="prompt-ex" onclick="setBuilderPrompt('High end workstation for video editing with 4K capability')">4K Video Editing Workstation</span>
+        <span class="prompt-ex" onclick="setBuilderPrompt('Mini ITX build for a small desk setup')">Mini ITX Small Build</span>
+      </div>
+      <br>
+      <div class="builder-layout">
+        <div class="builder-chat">
+          <div class="chat-header">
+            <div class="ai-dot"></div>
+            <span>BuildPC.AI Assistant</span>
+          </div>
+          <div class="chat-messages" id="chatMessages">
+            <div class="msg ai">👋 Hey! I'm your AI PC builder. Tell me your budget and what you'll use the PC for — gaming, streaming, editing, school — and I'll build the perfect setup for you!</div>
+          </div>
+          <div class="chat-input-wrap">
+            <input class="chat-input" id="chatInput" placeholder="e.g. Gaming PC under $1200 for 4K gaming..." onkeydown="if(event.key==='Enter')sendChat()" />
+            <button class="chat-send" onclick="sendChat()">Send ↗</button>
+          </div>
+        </div>
+        <div class="build-summary">
+          <div class="build-header">
+            <span>Your Build</span>
+            <span style="font-size:0.75rem;color:var(--muted);font-weight:400" id="partCount">0 parts</span>
+          </div>
+          <div class="build-items" id="buildItems">
+            <div class="empty-build">Ask the AI to start your build 👆</div>
+          </div>
+          <div class="build-total" id="buildTotal" style="display:none">
+            <span class="build-total-label">Estimated Total</span>
+            <span class="build-total-price" id="buildTotalPrice">$0</span>
+          </div>
+          <button class="buy-build-btn" id="buyBuildBtn" style="display:none" onclick="showToast('Build added to cart! 🎉')">Add Full Build to Cart</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PREBUILTS PAGE -->
+<div class="page" id="page-prebuilts">
+  <div class="section">
+    <div class="container">
+      <div class="section-title">Prebuilt PCs & Laptops</div>
+      <div class="section-sub">Ready to ship — no building required</div>
+      <div class="products-grid">
+        <div class="product-card" onclick="addToCart('Stealth Gaming Rig',1299)">
+          <div class="product-img" style="background:linear-gradient(135deg,#1a0a2e,#2a1a4e)">🖥️</div>
+          <div class="product-info">
+            <div class="product-category">PREBUILT</div>
+            <div class="product-name">Stealth Gaming Rig</div>
+            <div class="product-spec">RTX 4070 · Ryzen 7 7700X · 32GB DDR5 · 1TB NVMe</div>
+            <div class="product-bottom"><div class="product-price">$1,299</div><button class="add-btn">Buy Now</button></div>
+          </div>
+        </div>
+        <div class="product-card" onclick="addToCart('UltraBook Pro 16',1099)">
+          <div class="product-img" style="background:linear-gradient(135deg,#0a1a2e,#0a2a3e)">💻</div>
+          <div class="product-info">
+            <div class="product-category">LAPTOP</div>
+            <div class="product-name">UltraBook Pro 16</div>
+            <div class="product-spec">Intel i7-13700H · RTX 4060 · 16GB · 512GB</div>
+            <div class="product-bottom"><div class="product-price">$1,099</div><button class="add-btn">Buy Now</button></div>
+          </div>
+        </div>
+        <div class="product-card" onclick="addToCart('Creator Station',2199)">
+          <div class="product-img" style="background:linear-gradient(135deg,#0a2e1a,#0a3e2a)">🎨</div>
+          <div class="product-info">
+            <div class="product-category">WORKSTATION</div>
+            <div class="product-name">Creator Station</div>
+            <div class="product-spec">RTX 4090 · i9-14900K · 64GB DDR5 · 4TB NVMe</div>
+            <div class="product-bottom"><div class="product-price">$2,199</div><span class="badge">PRO</span></div>
+          </div>
+        </div>
+        <div class="product-card" onclick="addToCart('Budget Beast',699)">
+          <div class="product-img" style="background:linear-gradient(135deg,#2e1a0a,#3e2a0a)">🎮</div>
+          <div class="product-info">
+            <div class="product-category">PREBUILT</div>
+            <div class="product-name">Budget Beast</div>
+            <div class="product-spec">RX 7600 · Ryzen 5 7600 · 16GB · 1TB</div>
+            <div class="product-bottom"><div class="product-price">$699</div><button class="add-btn">Buy Now</button></div>
+          </div>
+        </div>
+        <div class="product-card" onclick="addToCart('Tab Pro 12',499)">
+          <div class="product-img" style="background:linear-gradient(135deg,#1a1a2e,#2a2a4e)">📱</div>
+          <div class="product-info">
+            <div class="product-category">TABLET</div>
+            <div class="product-name">Tab Pro 12</div>
+            <div class="product-spec">Snapdragon X Elite · 12GB · 256GB · OLED</div>
+            <div class="product-bottom"><div class="product-price">$499</div><button class="add-btn">Buy Now</button></div>
+          </div>
+        </div>
+        <div class="product-card" onclick="addToCart('MiniPC Cube',449)">
+          <div class="product-img" style="background:linear-gradient(135deg,#2e0a2e,#3e0a3e)">📦</div>
+          <div class="product-info">
+            <div class="product-category">MINI PC</div>
+            <div class="product-name">MiniPC Cube</div>
+            <div class="product-spec">Ryzen 7 8700G · 32GB · 1TB · Tiny form factor</div>
+            <div class="product-bottom"><div class="product-price">$449</div><button class="add-btn">Buy Now</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const allProducts = [
+  {cat:'cpu',icon:'⚡',name:'AMD Ryzen 7 7800X3D',spec:'8-core · 3D V-Cache · Best for gaming',price:379,badge:'BEST SELLER'},
+  {cat:'cpu',icon:'⚡',name:'Intel Core i9-14900K',spec:'24-core · 6GHz boost · Workstation king',price:549},
+  {cat:'cpu',icon:'⚡',name:'AMD Ryzen 5 7600',spec:'6-core · Budget champion · AM5',price:199,badge:'VALUE'},
+  {cat:'cpu',icon:'⚡',name:'Intel Core i5-14600K',spec:'14-core · Great all-rounder',price:279},
+  {cat:'gpu',icon:'🎮',name:'NVIDIA RTX 4090',spec:'24GB GDDR6X · 4K ultra king',price:1599},
+  {cat:'gpu',icon:'🎮',name:'NVIDIA RTX 4070',spec:'12GB GDDR6X · 1440p sweet spot',price:599,badge:'HOT'},
+  {cat:'gpu',icon:'🎮',name:'AMD RX 7900 XTX',spec:'24GB · Excellent 4K value',price:899},
+  {cat:'gpu',icon:'🎮',name:'NVIDIA RTX 4060',spec:'8GB · 1080p gaming perfection',price:299,badge:'VALUE'},
+  {cat:'ram',icon:'🧠',name:'G.Skill Trident Z5 32GB',spec:'DDR5-6000 · CL30 · RGB',price:89,badge:'HOT'},
+  {cat:'ram',icon:'🧠',name:'Corsair Vengeance 64GB',spec:'DDR5-5600 · 2x32GB kit',price:149},
+  {cat:'ram',icon:'🧠',name:'Kingston Fury 16GB',spec:'DDR5-5200 · Budget pick',price:49,badge:'VALUE'},
+  {cat:'storage',icon:'💾',name:'Samsung 990 Pro 2TB',spec:'NVMe M.2 · 7450 MB/s',price:159},
+  {cat:'storage',icon:'💾',name:'WD Black SN850X 1TB',spec:'NVMe Gen4 · 7300 MB/s',price:99,badge:'VALUE'},
+  {cat:'storage',icon:'💾',name:'Seagate 4TB HDD',spec:'7200RPM · Mass storage',price:79},
+  {cat:'mobo',icon:'🔌',name:'ASUS ROG Strix X670E',spec:'AM5 · PCIe 5.0 · WiFi 6E',price:349},
+  {cat:'mobo',icon:'🔌',name:'MSI MAG B650 Tomahawk',spec:'AM5 · ATX · Great value',price:199,badge:'VALUE'},
+  {cat:'psu',icon:'🔋',name:'Corsair RM850x',spec:'850W · 80+ Gold · Fully modular',price:129},
+  {cat:'psu',icon:'🔋',name:'EVGA SuperNOVA 750W',spec:'750W · 80+ Gold · Semi-modular',price:89,badge:'VALUE'},
+  {cat:'laptop',icon:'💻',name:'ASUS ROG Zephyrus G16',spec:'RTX 4080 · i9 · 240Hz OLED',price:1999},
+  {cat:'laptop',icon:'💻',name:'Lenovo Legion 5 Pro',spec:'RTX 4070 · Ryzen 7 · 165Hz IPS',price:1299,badge:'HOT'},
+  {cat:'laptop',icon:'💻',name:'Acer Nitro 16',spec:'RTX 4060 · i5 · Budget gaming',price:799,badge:'VALUE'},
+  {cat:'tablet',icon:'📱',name:'Surface Pro 11',spec:'Snapdragon X Elite · 16GB · 512GB',price:1199},
+  {cat:'tablet',icon:'📱',name:'Samsung Galaxy Tab S9',spec:'Snapdragon 8 Gen 2 · 12GB',price:799,badge:'HOT'},
+  {cat:'tablet',icon:'📱',name:'iPad Air M2',spec:'M2 chip · 8GB · 11-inch Liquid Retina',price:599},
+];
+
+let cart = [];
+let currentCat = 'all';
+let buildParts = {};
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(id==='shop') renderShop();
+  window.scrollTo(0,0);
+}
+
+function renderShop(cat='all'){
+  const grid = document.getElementById('shopGrid');
+  const items = cat==='all' ? allProducts : allProducts.filter(p=>p.cat===cat);
+  grid.innerHTML = items.map(p=>`
+    <div class="product-card" onclick="addToCart('${p.name}',${p.price})">
+      <div class="product-img">${p.icon}</div>
+      <div class="product-info">
+        <div class="product-category">${p.cat.toUpperCase()}</div>
+        <div class="product-name">${p.name}</div>
+        <div class="product-spec">${p.spec}</div>
+        <div class="product-bottom">
+          <div class="product-price">$${p.price.toLocaleString()}</div>
+          ${p.badge?`<span class="badge">${p.badge}</span>`:`<button class="add-btn">Add to Cart</button>`}
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterCat(btn, cat){
+  document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  currentCat = cat;
+  renderShop(cat);
+}
+
+function addToCart(name, price){
+  cart.push({name, price});
+  document.getElementById('cartCount').textContent = cart.length;
+  showToast(`${name} added to cart! 🛒`);
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2500);
+}
+
+function setSearch(q){
+  document.getElementById('heroSearch').value = q;
+  doHeroSearch();
+}
+
+async function doHeroSearch(){
+  const q = document.getElementById('heroSearch').value.trim();
+  if(!q) return;
+  const resp = document.getElementById('heroResponse');
+  const text = document.getElementById('heroResponseText');
+  resp.classList.add('show');
+  text.innerHTML = '<div class="ai-loading">Thinking <div class="dot-anim"><span></span><span></span><span></span></div></div>';
+  
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:400,
+        system:'You are BuildPC.AI, a helpful PC hardware expert assistant for a teen-run online PC parts store. Give concise, friendly, expert advice about PC parts, builds, laptops, or tablets. Keep responses under 150 words. Use emojis sparingly. Format with line breaks for readability.',
+        messages:[{role:'user',content:q}]
+      })
+    });
+    const data = await res.json();
+    text.innerHTML = data.content[0].text.replace(/\n/g,'<br>');
+  } catch(e) {
+    text.innerHTML = '⚡ Great question! Check out our AI Builder page for personalized PC recommendations, or browse the shop to find the parts you need.';
+  }
+}
+
+function setBuilderPrompt(p){
+  document.getElementById('chatInput').value = p;
+  sendChat();
+}
+
+async function sendChat(){
+  const input = document.getElementById('chatInput');
+  const msg = input.value.trim();
+  if(!msg) return;
+  input.value = '';
+  
+  const messages = document.getElementById('chatMessages');
+  messages.innerHTML += `<div class="msg user">${msg}</div>`;
+  messages.innerHTML += `<div class="msg ai" id="aiTyping"><div class="ai-loading">Building your PC <div class="dot-anim"><span></span><span></span><span></span></div></div></div>`;
+  messages.scrollTop = messages.scrollHeight;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:600,
+        system:`You are BuildPC.AI, an expert PC builder assistant for a teen-run store. When someone asks for a PC build, suggest specific real parts with realistic prices. Format build recommendations like:
+CPU: [part name] - $[price]
+GPU: [part name] - $[price]
+RAM: [part name] - $[price]
+Storage: [part name] - $[price]
+Motherboard: [part name] - $[price]
+PSU: [part name] - $[price]
+Total: ~$[sum]
+
+Then add 1-2 sentences about the build. Keep it under 200 words. Be friendly and helpful for teens.`,
+        messages:[{role:'user',content:msg}]
+      })
+    });
+    const data = await res.json();
+    const reply = data.content[0].text;
+    document.getElementById('aiTyping').innerHTML = reply.replace(/\n/g,'<br>');
+    messages.scrollTop = messages.scrollHeight;
+    parseBuild(reply);
+  } catch(e) {
+    document.getElementById('aiTyping').innerHTML = "I'm having trouble connecting right now. Try our shop to browse parts manually, or check back in a moment!";
+  }
+}
+
+function parseBuild(text){
+  const parts = {};
+  let total = 0;
+  const lines = text.split('\n');
+  const partMap = {CPU:null,GPU:null,RAM:null,Storage:null,Motherboard:null,PSU:null};
+  
+  lines.forEach(line=>{
+    Object.keys(partMap).forEach(key=>{
+      if(line.toLowerCase().startsWith(key.toLowerCase()+':')){
+        const priceMatch = line.match(/\$(\d+)/);
+        if(priceMatch){
+          const price = parseInt(priceMatch[1]);
+          const name = line.split(':')[1].split('-')[0].trim();
+          partMap[key] = {name, price};
+          total += price;
+        }
+      }
+    });
+  });
+
+  const hasparts = Object.values(partMap).some(v=>v);
+  if(!hasparts) return;
+
+  const buildItems = document.getElementById('buildItems');
+  buildItems.innerHTML = Object.entries(partMap).filter(([k,v])=>v).map(([k,v])=>`
+    <div class="build-item">
+      <span class="build-item-name">${k}</span>
+      <span class="build-item-val">$${v.price}</span>
+    </div>
+  `).join('');
+
+  const count = Object.values(partMap).filter(v=>v).length;
+  document.getElementById('partCount').textContent = count+' parts';
+  document.getElementById('buildTotalPrice').textContent = '$'+total.toLocaleString();
+  document.getElementById('buildTotal').style.display = 'flex';
+  document.getElementById('buyBuildBtn').style.display = 'block';
+}
+
+renderShop();
+</script>
+</body>
+</html>
